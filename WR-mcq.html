@@ -1,0 +1,479 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical English Quiz - 20 MCQs</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:#e9f2fa;
+    font-family:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    color:#1b3550;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px 48px;
+  }
+  .wrap{width:100%;max-width:720px}
+  .card{
+    background:#fff;
+    border-radius:32px;
+    padding:34px 30px 30px;
+    box-shadow:0 18px 50px rgba(30,77,124,.13);
+  }
+  .top{text-align:center;margin-bottom:22px}
+  h1{font-size:1.55rem;font-weight:800;color:#123a5e;line-height:1.25;margin-bottom:8px}
+  .sub{color:#5a7a96;font-size:.92rem}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 14px}
+  .pill{
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:50px;
+    background:#eef6fd;
+    color:#2b6aa3;
+    border:1px solid #cfe3f5;
+  }
+  .pill.score{background:#e9f9f2;color:#1c6b4a;border-color:#b9e6d2}
+  .bar{
+    height:10px;
+    background:#dceaf7;
+    border-radius:50px;
+    overflow:hidden;
+    margin-bottom:24px;
+  }
+  .bar-fill{
+    height:100%;
+    width:0%;
+    border-radius:50px;
+    background:linear-gradient(90deg,#4fc3f7,#2e8b57);
+    transition:width .35s ease;
+  }
+  .qnum{
+    font-size:.76rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:#5a7a96;
+    margin-bottom:8px;
+  }
+  .qtext{
+    font-size:1.08rem;
+    font-weight:700;
+    line-height:1.45;
+    color:#123a5e;
+    margin-bottom:20px;
+  }
+  .options{display:flex;flex-direction:column;gap:12px}
+  .opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#f6fafd;
+    border:2px solid #d5e6f5;
+    border-radius:50px;
+    padding:15px 22px;
+    font-size:.98rem;
+    font-weight:600;
+    color:#1b3550;
+    cursor:pointer;
+    font-family:inherit;
+    box-shadow:0 5px 0 #d5e6f5;
+    transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .opt:hover:not(:disabled){background:#eef6fd;border-color:#9ec9ec;box-shadow:0 5px 0 #9ec9ec}
+  .opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #9ec9ec}
+  .opt:disabled{cursor:default}
+  .opt.correct{
+    background:#e3f7ec;
+    border-color:#2e8b57;
+    color:#1c5e39;
+    box-shadow:0 5px 0 #2e8b57;
+  }
+  .opt.wrong{
+    background:#fdeaea;
+    border-color:#c0392b;
+    color:#8e2418;
+    box-shadow:0 5px 0 #c0392b;
+  }
+  .feedback{
+    margin-top:20px;
+    border-radius:18px;
+    padding:16px 18px;
+    font-size:.92rem;
+    line-height:1.55;
+    display:none;
+  }
+  .feedback.show{display:block}
+  .feedback.good{background:#e9f9f2;border:1px solid #b9e6d2;color:#1c5e39}
+  .feedback.bad{background:#fdeaea;border:1px solid #f2c4c0;color:#8e2418}
+  .feedback .verdict{font-weight:800;display:block;margin-bottom:4px}
+  .btn{display:block;background:#1e4d7c;border:none;color:#fff;font-size:1.05rem;
+       font-weight:700;padding:16px 26px;border-radius:50px;width:100%;
+       cursor:pointer;box-shadow:0 8px 0 #0b2a44;margin-top:16px;
+       font-family:inherit;text-align:center;text-decoration:none}
+  .btn:active{transform:translateY(5px);box-shadow:0 3px 0 #0b2a44}
+  .btn.green{background:#2e8b57;box-shadow:0 8px 0 #1c5e39}
+  .btn.green:active{box-shadow:0 3px 0 #1c5e39}
+  .btn.back{background:#fff;color:#1e4d7c;border:3px solid #c2d9f0;
+            box-shadow:0 8px 0 #d9e6f2}
+  .btn.back:active{transform:translateY(5px);box-shadow:0 3px 0 #d9e6f2}
+  #nextBtn{display:none}
+  #nextBtn.show{display:block}
+  .final{display:none;text-align:center}
+  .final.show{display:block}
+  .final h2{font-size:1.6rem;font-weight:800;color:#123a5e;margin-bottom:10px}
+  .score-big{font-size:2.4rem;font-weight:800;color:#1e4d7c;margin:8px 0}
+  .pct{font-size:1.05rem;font-weight:700;color:#2e8b57;margin-bottom:6px}
+  .advice{color:#5a7a96;font-size:.95rem;line-height:1.55;margin-bottom:22px}
+  .review{text-align:left;margin-top:10px}
+  .review h3{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:#5a7a96;margin-bottom:12px}
+  .rev-item{
+    background:#f6fafd;
+    border:1px solid #d5e6f5;
+    border-radius:16px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    font-size:.88rem;
+    line-height:1.5;
+  }
+  .rev-q{font-weight:700;color:#123a5e;margin-bottom:6px}
+  .rev-line{color:#5a7a96}
+  .rev-line b{color:#8e2418}
+  .rev-line.good b{color:#1c5e39}
+  .rev-why{margin-top:6px;color:#456780;font-style:italic}
+  @media (max-width:600px){
+    .card{padding:24px 18px 22px;border-radius:26px}
+    h1{font-size:1.25rem}
+    .qtext{font-size:1rem}
+    .opt{padding:13px 18px;font-size:.93rem}
+    .score-big{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="quizCard">
+    <div class="top">
+      <h1>Medical English Quiz - 20 MCQs</h1>
+      <p class="sub">Scenario-based multiple choice - choose the best answer.</p>
+      <div class="pills">
+        <span class="pill" id="qCounter">Question 1 of 20</span>
+        <span class="pill score" id="scorePill">Score 0</span>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+    <div id="questionArea">
+      <div class="qnum" id="qNum">Question 1</div>
+      <div class="qtext" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback">
+        <span class="verdict" id="verdict"></span>
+        <span id="why"></span>
+      </div>
+      <button class="btn" id="nextBtn" type="button">Next question</button>
+    </div>
+
+    <div class="final" id="finalScreen">
+      <h2>Quiz complete</h2>
+      <div class="score-big" id="finalScore">0 / 20</div>
+      <div class="pct" id="finalPct">0%</div>
+      <p class="advice" id="finalAdvice"></p>
+      <div class="review" id="reviewArea"></div>
+      <button class="btn green" id="restartBtn" type="button">Try again</button>
+      <button class="btn back" id="backBtn" type="button">Back to quizzes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var questions = [
+  {
+    q: "A hospital manager needs a document that presents monthly expense figures objectively, without proposing any solutions or hypotheses. Which report type best fits this need?",
+    options: ["Analytical report", "Informational report", "Strategic report", "Research report"],
+    answer: 1,
+    why: "Informational reports give factual, objective insights such as expense reports without proposing solutions or hypotheses."
+  },
+  {
+    q: "A team is asked to combine qualitative and quantitative data, including real-time and historical figures, to recommend a course of action. Which report type are they producing?",
+    options: ["Operational report", "Product report", "Analytical report", "Department report"],
+    answer: 2,
+    why: "Analytical reports combine qualitative/quantitative and real-time/historical data to support decision-making and evidence-based recommendations."
+  },
+  {
+    q: "A factory tracks daily inventory, production, and costs to spot issues and optimize efficiency. Which report category does this describe?",
+    options: ["Operational report", "Strategic report", "Industry report", "Medical report"],
+    answer: 0,
+    why: "Operational reports are short-term reports tracking daily operations such as inventory, production, and costs to spot issues and optimize efficiency."
+  },
+  {
+    q: "A report records a patient's diagnostic and therapeutic process and is described as expository, rich in nominalizations, scarce in verbs, and heavy in medical terminology. Which type of report is this?",
+    options: ["Research report", "Medical report", "Department report", "Product report"],
+    answer: 1,
+    why: "Medical reports record a patient's diagnostic or therapeutic process and are expository documents rich in nominalizations, scarce in verbs, and heavy in medical terminology."
+  },
+  {
+    q: "Why is patient comprehension especially vital for medical reports?",
+    options: ["Because they are the longest report type", "Because misunderstandings carry severe health risks", "Because they avoid all medical terminology", "Because they are written only for managers"],
+    answer: 1,
+    why: "Patient comprehension is vital for medical reports because misunderstandings carry severe health risks."
+  },
+  {
+    q: "Which statement best distinguishes a report from an essay?",
+    options: ["An essay presents facts and analysis, while a report argues a position", "A report avoids numbered headings, while an essay uses them", "An essay argues a position and draws conclusions, while a report presents facts and analysis about a problem", "A report avoids tables and figures, while an essay uses them"],
+    answer: 2,
+    why: "An essay argues a position on an issue and draws conclusions; a report presents facts and analysis about a problem, often suggesting solutions and recommendations."
+  },
+  {
+    q: "A student is formatting a report and wants rapid information extraction. Which readability aid is appropriate for a report but generally avoided in an essay?",
+    options: ["Reflective paragraph flow", "Dot points, tables, and figures", "Long narrative paragraphs", "Avoidance of headings"],
+    answer: 1,
+    why: "Reports accept brief paragraphs, dot points, tables, and figures for rapid information extraction, while essays avoid dot points to preserve a reflective flow."
+  },
+  {
+    q: "Which report section is usually written last even though it appears before the table of contents?",
+    options: ["Introduction", "Literature review", "Executive Summary", "Recommendations"],
+    answer: 2,
+    why: "The Executive Summary outlines purpose, focus question, theoretical approach, and key findings, and is usually written last despite appearing before the table of contents."
+  },
+  {
+    q: "A report writer is drafting the section that critically analyzes findings, links them to existing evidence, interprets results, and supports recommendations. Which section is this?",
+    options: ["Findings", "Discussion", "Conclusion", "Methodologies"],
+    answer: 1,
+    why: "The Discussion is often the longest and most detailed section; it critically analyzes findings, links to existing evidence, interprets results, and supports recommendations."
+  },
+  {
+    q: "Which action would violate the rule for writing a report's Conclusion?",
+    options: ["Reinforcing the body points", "Consolidating the assessment of data", "Introducing new evidence", "Highlighting gaps for recommendations"],
+    answer: 2,
+    why: "The Conclusion reinforces body points and consolidates assessment without introducing new ideas or evidence."
+  },
+  {
+    q: "A recommendation must specify the action, responsible party, timeframe, and costs. Which criterion set should it follow?",
+    options: ["SMART", "HIPAA", "ROI", "RCM"],
+    answer: 0,
+    why: "Recommendations should be SMART: Specific, Measurable, Achievable, Realistic, and Timely."
+  },
+  {
+    q: "Incomplete patient records can cause medical errors, poor care plans, wrong treatment, or death. Which documentation principle does this illustrate?",
+    options: ["Profitability", "Patient care", "Liability", "Marketing efficacy"],
+    answer: 1,
+    why: "Under patient care, incomplete records cause medical errors, poor care plans, wrong treatment, or death."
+  },
+  {
+    q: "Poor documentation across multiple clinicians creates conflicting treatment plans and disrupts continuity of care. Which documentation principle is being described?",
+    options: ["Communication", "Profitability", "Liability", "Overtime"],
+    answer: 0,
+    why: "Poor documentation across multiple clinicians creates conflicting treatment plans and disrupts continuity of care, which is the communication principle."
+  },
+  {
+    q: "Incomplete, inaccurate, or poorly worded notes cause claim denials, payment delays, and revenue cycle management instability. Which documentation principle does this reflect?",
+    options: ["Patient care", "Communication", "Liability", "Profitability"],
+    answer: 3,
+    why: "Profitability is affected when incomplete, inaccurate, or poorly worded notes cause claim denials, payment delays, and revenue cycle management instability."
+  },
+  {
+    q: "A hospital wants to measure the time from discharge orders to departure and room turnaround, and to prevent arbitrary discharge targets. Which report should it use?",
+    options: ["ED Bed Availability Report", "Discharge Process Report", "Overtime Report", "Employee Performance Report"],
+    answer: 1,
+    why: "Discharge Process Reports measure time from discharge orders to departure and room turnaround, evaluate nursing stations, and prevent arbitrary discharge targets."
+  },
+  {
+    q: "A hospital is concerned about crowded emergency departments and delays that risk death, staff stress, and errors. Which report tracks wait time from an inpatient ED bed request to availability?",
+    options: ["ED Fast Track Report", "Referral to Other Acute Facilities Report", "ED Bed Availability Report", "Evaluation of Urgent Care Locations Report"],
+    answer: 2,
+    why: "ED Bed Availability Reports track wait time from inpatient ED bed request to availability; crowded EDs and delays risk death, staff stress, and errors."
+  },
+  {
+    q: "A clinic wants to identify high-performing sites for expansion and underperforming sites for review. Which report is most appropriate?",
+    options: ["Marketing Efficacy Report", "Overtime Report", "Evaluation of Urgent Care Locations Report", "ED Fast Track Report"],
+    answer: 2,
+    why: "Evaluation of Urgent Care Locations Reports identify high-performing clinics for expansion and underperforming sites for review."
+  },
+  {
+    q: "A patient describes the primary reason for the visit in their own words. Which component of the patient history is this?",
+    options: ["History of Present Illness", "Chief Complaint", "Review of Systems", "Past Medical History"],
+    answer: 1,
+    why: "The Chief Complaint (CC) is the primary reason for the visit in the patient's own words."
+  },
+  {
+    q: "A clinician records a chronological symptom account including onset, location, duration, character, aggravating/relieving factors, and associated symptoms. Which component is being documented?",
+    options: ["Family History", "Social History", "History of Present Illness", "Review of Systems"],
+    answer: 2,
+    why: "The History of Present Illness (HPI) is a chronological symptom account covering onset, location, duration, character, aggravating/relieving factors, and associated symptoms."
+  },
+  {
+    q: "Which component of a patient history systematically inquires into potential symptoms across body systems?",
+    options: ["Past Medical History", "Social History", "Family History", "Review of Systems"],
+    answer: 3,
+    why: "The Review of Systems (ROS) is a systematic inquiry into potential symptoms across body systems."
+  }
+];
+
+var current = 0;
+var score = 0;
+var wrongList = [];
+var answered = false;
+
+var qNum = document.getElementById('qNum');
+var qText = document.getElementById('qText');
+var optionsEl = document.getElementById('options');
+var feedback = document.getElementById('feedback');
+var verdict = document.getElementById('verdict');
+var whyEl = document.getElementById('why');
+var nextBtn = document.getElementById('nextBtn');
+var barFill = document.getElementById('barFill');
+var qCounter = document.getElementById('qCounter');
+var scorePill = document.getElementById('scorePill');
+var questionArea = document.getElementById('questionArea');
+var finalScreen = document.getElementById('finalScreen');
+var finalScore = document.getElementById('finalScore');
+var finalPct = document.getElementById('finalPct');
+var finalAdvice = document.getElementById('finalAdvice');
+var reviewArea = document.getElementById('reviewArea');
+
+function renderQuestion() {
+  answered = false;
+  var q = questions[current];
+  qNum.textContent = 'Question ' + (current + 1);
+  qText.textContent = q.q;
+  qCounter.textContent = 'Question ' + (current + 1) + ' of ' + questions.length;
+  scorePill.textContent = 'Score ' + score;
+  barFill.style.width = ((current) / questions.length * 100) + '%';
+  feedback.className = 'feedback';
+  verdict.textContent = '';
+  whyEl.textContent = '';
+  nextBtn.className = 'btn';
+  nextBtn.textContent = 'Next question';
+  optionsEl.innerHTML = '';
+
+  q.options.forEach(function(opt, idx) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', function() { selectOption(idx); });
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+  var q = questions[current];
+  var buttons = optionsEl.querySelectorAll('.opt');
+  buttons.forEach(function(b, i) {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add('correct');
+    if (i === idx && idx !== q.answer) b.classList.add('wrong');
+  });
+
+  var isCorrect = (idx === q.answer);
+  if (isCorrect) {
+    score++;
+    feedback.className = 'feedback show good';
+    verdict.textContent = 'Correct.';
+  } else {
+    feedback.className = 'feedback show bad';
+    verdict.textContent = 'Incorrect.';
+    wrongList.push({
+      q: q.q,
+      userAnswer: q.options[idx],
+      correctAnswer: q.options[q.answer],
+      why: q.why
+    });
+  }
+  whyEl.textContent = q.why;
+  scorePill.textContent = 'Score ' + score;
+  barFill.style.width = ((current + 1) / questions.length * 100) + '%';
+
+  if (current === questions.length - 1) {
+    nextBtn.textContent = 'See results';
+  }
+  nextBtn.classList.add('show');
+}
+
+nextBtn.addEventListener('click', function() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showFinal();
+  }
+});
+
+function showFinal() {
+  questionArea.style.display = 'none';
+  finalScreen.classList.add('show');
+  var pct = Math.round(score / questions.length * 100);
+  finalScore.textContent = score + ' / ' + questions.length;
+  finalPct.textContent = pct + '%';
+  var advice;
+  if (pct >= 90) advice = 'Excellent work. You have mastered the material.';
+  else if (pct >= 75) advice = 'Very good. A little review will make it perfect.';
+  else if (pct >= 50) advice = 'Good effort. Review the missed items carefully.';
+  else advice = 'Keep practising. Focus on the questions you missed.';
+  finalAdvice.textContent = advice;
+
+  reviewArea.innerHTML = '';
+  if (wrongList.length > 0) {
+    var h3 = document.createElement('h3');
+    h3.textContent = 'Questions to review';
+    reviewArea.appendChild(h3);
+    wrongList.forEach(function(item) {
+      var div = document.createElement('div');
+      div.className = 'rev-item';
+      var qDiv = document.createElement('div');
+      qDiv.className = 'rev-q';
+      qDiv.textContent = item.q;
+      var line1 = document.createElement('div');
+      line1.className = 'rev-line';
+      line1.innerHTML = 'Your answer: <b>' + item.userAnswer + '</b>';
+      var line2 = document.createElement('div');
+      line2.className = 'rev-line good';
+      line2.innerHTML = 'Correct answer: <b>' + item.correctAnswer + '</b>';
+      var whyDiv = document.createElement('div');
+      whyDiv.className = 'rev-why';
+      whyDiv.textContent = item.why;
+      div.appendChild(qDiv);
+      div.appendChild(line1);
+      div.appendChild(line2);
+      div.appendChild(whyDiv);
+      reviewArea.appendChild(div);
+    });
+  } else {
+    var h3 = document.createElement('h3');
+    h3.textContent = 'Questions to review';
+    reviewArea.appendChild(h3);
+    var p = document.createElement('p');
+    p.className = 'rev-line good';
+    p.textContent = 'None. You answered every question correctly.';
+    reviewArea.appendChild(p);
+  }
+}
+
+document.getElementById('restartBtn').addEventListener('click', function() {
+  current = 0;
+  score = 0;
+  wrongList = [];
+  answered = false;
+  finalScreen.classList.remove('show');
+  questionArea.style.display = 'block';
+  renderQuestion();
+});
+
+document.getElementById('backBtn').addEventListener('click', function() {
+  var url = window.location.href;
+  var base = url.substring(0, url.lastIndexOf('/') + 1);
+  window.location.href = base + 'index.html';
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
